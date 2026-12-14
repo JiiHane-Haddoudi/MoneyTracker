@@ -28,3 +28,27 @@ ORDER BY id DESC
 LIMIT 10;
 
 -------------------------------------------------------------
+--le total des revenus.
+SELECT SUM(amount) AS total_income
+FROM transactions WHERE type = 'income';
+-- le total des dépenses.
+SELECT SUM(amount) AS total_expense
+FROM transactions WHERE type = 'expense';
+--le solde actuel (revenus - dépenses).
+SELECT SUM(CASE WHEN type ='income' THEN amount ELSE 0 END) - SUM(CASE WHEN type ='expense' THEN amount ELSE 0 END) AS solde_actuel
+FROM transactions ;
+
+--le nombre total de transactions.
+SELECT COUNT(*) from transactions;
+-- le montant moyen des dépenses.
+SELECT AVG(CASE WHEN type ='expense' THEN amount ELSE 0 END) FROM transactions;
+--la dépense la plus élevée.
+SELECT MAX(CASE WHEN type ='expense' THEN amount ELSE NULL END) FROM transactions;
+--la dépense la moins élevée.
+SELECT MIN(CASE WHEN type ='expense' THEN amount ELSE NULL END) FROM transactions;
+--le montant total des dépenses effectuées pendant un mois précis.
+SELECT SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END) FROM transactions
+WHERE transaction_date BETWEEN '2026-09-01' AND '2026-09-30';
+ --le montant total des revenus effectués pendant un mois précis.
+SELECT SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END) FROM transactions
+WHERE transaction_date BETWEEN '2026-08-01' AND '2026-08-31';
