@@ -16,3 +16,11 @@ CREATE TABLE transactions (
     transaction_id INT NOT NULL,
     FOREIGN KEY(transaction_id) REFERENCES categories(id) 
 );
+
+AlTER table transactions 
+ADD transaction_date DATE NOT NULL;
+
+SELECT * FROM transactions;
+
+ALTER TABLE transactions
+MODIFY amount DECIMAL;
