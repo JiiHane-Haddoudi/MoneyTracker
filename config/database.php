@@ -1,5 +1,7 @@
 <?php
-$host = "localhost";
+
+$host = "127.0.0.1";
+$port = "3308";
 $dbname = "money_tracker";
 $user = "root";
 $password = "root";
@@ -7,12 +9,13 @@ $password = "root";
 try {
 
     $pdo = new PDO(
-        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4",
         $user,
         $password
     );
 
-    echo "Connexion réussie !";
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
 
 } catch (PDOException $e) {
 
