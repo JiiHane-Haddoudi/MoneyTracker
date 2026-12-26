@@ -19,23 +19,42 @@ $req->execute([
 ]);
 
 $transactions = $req->fetchAll(PDO::FETCH_ASSOC);
+
+
 //requete pour afficher le total des incomes  
-$req2 = $pdo->prepare("
-SELECT SUM(amount) AS total_income
-FROM transactions WHERE type = ' income' 
-AND user_id = :user
-"
+$req2 = $pdo->prepare(
+    "SELECT SUM(amount) FROM transactions WHERE type = 'income' AND user_id = :user "
 );
 
 $req2->execute([
     ':user' => $_SESSION['user_id']
 ]);
 
-$income = $req2->fetch(PDO::FETCH_ASSOC);
-//requete pour afficher le total des depenses
+$income = $req2 -> fetchColumn();
+
+//requete pour afficher le total des expenses
 $req3 = $pdo-> prepare(
     "SELECT SUM(amount) FROM transactions WHERE type = 'expense' AND user_id = :user"
-)
+);
+
+$req3 -> execute([
+    ':user' => $_SESSION['user_id']
+]);
+
+$expenses = $req3 -> fetchColumn();
+
+//requete pour afficher le solde disponible
+
+$req4 = $pdo -> prepare(
+    "SELECT SUM(CASE WHEN type ='income' THEN amount ELSE 0 END) - SUM(CASE WHEN type ='expense' THEN amount ELSE 0 END) AS solde_actuel
+FROM transactions WHERE user_id = :user "
+);
+
+$req4 -> execute([':user' => $_SESSION['user_id']]);
+
+$total_solde = $req4 -> fetchColumn();
+
+
 
 ?>
 
@@ -131,14 +150,14 @@ $req3 = $pdo-> prepare(
             <div class="bg-white p-6 rounded-2xl border border-[#EADFD4] shadow-sm">
                 <p class="text-[#8B776A] text-sm">Total des dépenses</p>
                 <h3 class="text-3xl font-bold text-[#8B3A24] mt-3">
-                    <?= number_format($depenses, 2) ?> DH
+                    <?= number_format((float)$expenses, 2) ?> DH
                 </h3>
             </div>
 
             <div class="bg-white p-6 rounded-2xl border border-[#EADFD4] shadow-sm">
                 <p class="text-[#8B776A] text-sm">Solde disponible</p>
                 <h3 class="text-3xl font-bold text-[#3B2418] mt-3">
-                    <?= number_format($solde, 2) ?> DH
+                    <?= number_format((float)$total_solde, 2) ?> DH
                 </h3>
             </div>
 
