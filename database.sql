@@ -32,3 +32,10 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE transactions
+ADD user_id INT NOT NULL;
+ALTER TABLE transactions
+ADD CONSTRAINT f_tr_user FOREIGN KEY (user_id) REFERENCES users(id);
+
+UPDATE transactions
+SET user_id = 1;
