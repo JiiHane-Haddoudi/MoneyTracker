@@ -52,3 +52,5 @@ WHERE transaction_date BETWEEN '2026-09-01' AND '2026-09-30';
  --le montant total des revenus effectués pendant un mois précis.
 SELECT SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END) FROM transactions
 WHERE transaction_date BETWEEN '2026-08-01' AND '2026-08-31';
+
+SELECT * FROM transactions, categories;

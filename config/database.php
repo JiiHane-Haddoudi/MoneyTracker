@@ -2,9 +2,9 @@
 
 $host = "127.0.0.1";
 $port = "3308";
-$dbname = "money_tracker";
-$user = "root";
-$password = "root";
+$dbname = getenv('DB_NAME');
+$user = getenv('DB_USER');
+$password = getenv('DB_PASSWORD');
 
 try {
 

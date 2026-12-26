@@ -1,29 +1,69 @@
 <?php
-// connexion.php
+
 session_start();
-require __DIR__ . '/config/database.php';
-$erreur = '';
+
+require __DIR__ . '/../config/database.php';
+
+$erreurs = [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-$req = $pdo->prepare('SELECT * FROM users WHERE email = :email');
-$req->execute([':email' => trim($_POST['email'] ?? '')]);
-$membre = $req->fetch();
-if ($membre && password_verify($_POST['password'] ?? '', $membre['password'])) {
-session_regenerate_id(true);
-$_SESSION['user_id'] = $membre['id'];
-$_SESSION['full_name'] = $membre['full_name'];
-header('Location: dashboard.php');
-exit;
+
+    $nom = trim($_POST['nom'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if ($nom === '') {
+        $erreurs[] = 'Le nom est obligatoire.';
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = 'Email invalide.';
+    }
+
+    if (strlen($password) < 8) {
+        $erreurs[] = '8 caractères minimum.';
+    }
+
+    if (!$erreurs) {
+
+        $verif = $pdo->prepare(
+            'SELECT id FROM users WHERE email = :email'
+        );
+
+        $verif->execute([':email' => $email]);
+
+        if ($verif->fetch()) {
+
+            $erreurs[] = 'Cet email est déjà utilisé.';
+
+        } else {
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $sql = $pdo->prepare('
+                INSERT INTO users (full_name, email, password)
+                VALUES (:nom, :email, :password)
+            ');
+
+            $sql->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':password' => $hash
+            ]);
+
+            header('Location: connexion.php');
+            exit;
+        }
+    }
 }
-$erreur = 'Email ou mot de passe incorrect.';
-}
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Money Tracker | Connexion</title>
+    <title>Money Tracker | Inscription</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -44,35 +84,54 @@ $erreur = 'Email ou mot de passe incorrect.';
             <!-- Heading -->
             <div class="text-center mb-8">
                 <p class="text-sm font-semibold tracking-[3px] text-[#A65324] uppercase">
-                    Bienvenue
+                    Rejoignez-nous
                 </p>
 
                 <h2 class="text-3xl md:text-4xl font-bold mt-3">
-                    Heureux de vous revoir !
+                    Créez votre compte
                 </h2>
 
                 <p class="text-[#8B776A] mt-3">
-                    Connectez-vous pour gérer vos finances.
+                    Commencez à suivre vos revenus et dépenses.
                 </p>
             </div>
 
-            <!-- Login Card -->
+            <!-- Register Card -->
             <div class="bg-white rounded-2xl shadow-lg shadow-[#3B2418]/5 border border-[#EADFD4] overflow-hidden">
 
                 <div class="bg-[#F2E4D5] px-7 py-5 border-b border-[#EADFD4]">
                     <h3 class="text-lg font-bold text-[#5C3825]">
-                        Connexion à votre compte
+                        Informations personnelles
                     </h3>
 
                     <p class="text-sm text-[#8B776A] mt-1">
-                        Entrez vos informations personnelles.
+                        Remplissez les champs pour vous inscrire.
                     </p>
                 </div>
 
-                <form action="connexion.php" method="POST" class="p-7 space-y-6">
+                <form action="index.php" method="POST" class="p-7 space-y-5">
+                    <?php foreach ($erreurs as $erreur): ?>
                         <p style="color:red;">
                         <?= htmlspecialchars($erreur) ?>
                         </p>
+                    <?php endforeach; ?>
+
+                    <!-- Full Name -->
+                    <div>
+                        <label for="nom" class="block text-sm font-semibold mb-2">
+                            Nom complet
+                            <span class="text-[#A65324]">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nom"
+                            name="nom"
+                            placeholder="Votre nom complet"
+                            required
+                            class="w-full border border-[#E4D5C7] rounded-xl px-4 py-3 outline-none focus:border-[#A65324] focus:ring-2 focus:ring-[#D97732]/20 transition"
+                        >
+                    </div>
 
                     <!-- Email -->
                     <div>
@@ -102,31 +161,33 @@ $erreur = 'Email ou mot de passe incorrect.';
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="Votre mot de passe"
+                            placeholder="Minimum 8 caractères"
+                            minlength="8"
                             required
                             class="w-full border border-[#E4D5C7] rounded-xl px-4 py-3 outline-none focus:border-[#A65324] focus:ring-2 focus:ring-[#D97732]/20 transition"
                         >
                     </div>
+
 
                     <!-- Submit -->
                     <button
                         type="submit"
                         class="w-full bg-[#A65324] hover:bg-[#823F1C] text-white font-semibold py-3.5 rounded-xl shadow-md shadow-[#A65324]/20 transition duration-300"
                     >
-                        Se connecter
+                        Créer mon compte
                     </button>
 
                 </form>
 
             </div>
 
-            <!-- Register Link -->
+            <!-- Login Link -->
             <p class="text-center text-sm text-[#8B776A] mt-7">
-                Vous n'avez pas encore de compte ?
+                Vous avez déjà un compte ?
 
-                <a href="register.php"
+                <a href="php/connexion.php"
                    class="text-[#A65324] font-bold hover:text-[#D97732] transition">
-                    S'inscrire
+                    Se connecter
                 </a>
             </p>
 

@@ -17,6 +17,9 @@ CREATE TABLE transactions (
     FOREIGN KEY(transaction_id) REFERENCES categories(id) 
 );
 
+ALTER TABLE transactions
+RENAME COLUMN transaction_id TO categories_id;
+
 AlTER table transactions 
 ADD transaction_date DATE NOT NULL;
 
