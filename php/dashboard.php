@@ -137,11 +137,6 @@ $categories = $req->fetchAll(PDO::FETCH_ASSOC);
         </div>
 
 
-        <?php if (isset($_GET['success'])): ?>
-            <div class="bg-green-100 text-green-800 p-4 rounded-xl mb-6">
-                Transaction ajoutée avec succès !
-            </div>
-        <?php endif; ?>
 
 
         <!-- Statistics -->
