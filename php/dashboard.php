@@ -8,10 +8,12 @@ if (!isset($_SESSION['user_id'])) {
 }
 //requete pour afficher tous les transactions
 $req = $pdo->prepare(
-    'SELECT *
-    FROM transactions, categories
-    WHERE user_id = :users
-    ORDER BY transaction_date DESC'
+    'SELECT transactions.*, categories.name AS name
+    FROM transactions
+    INNER JOIN categories
+    ON transactions.categories_id = categories.id
+    WHERE transactions.user_id = :users
+    ORDER BY transactions.transaction_date DESC'
 );
 
 $req->execute([
@@ -72,6 +74,8 @@ $categories = $req->fetchAll(PDO::FETCH_ASSOC);
     <title>MoneyTracker | Dashboard</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>lucide.createIcons();</script>
 </head>
 
 <body class="bg-[#FAF6F1] text-[#3B2418]">
@@ -166,105 +170,6 @@ $categories = $req->fetchAll(PDO::FETCH_ASSOC);
 
         </div>
 
-
-        <!-- Add Transaction -->
-        <div class="bg-white rounded-2xl border border-[#EADFD4] shadow-sm mb-8 overflow-hidden">
-
-            <div class="bg-[#F2E4D5] px-6 py-5">
-                <h3 class="font-bold text-lg">Ajouter une transaction</h3>
-                <p class="text-sm text-[#8B776A]">
-                    Enregistrez un nouveau revenu ou une dépense.
-                </p>
-            </div>
-
-            <form method="POST" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        Montant (DH)
-                    </label>
-
-                    <input type="number"
-                           name="amount"
-                           min="0.01"
-                           step="0.01"
-                           required
-                           placeholder="Ex : 250.00"
-                           class="w-full border border-[#E4D5C7] rounded-xl px-4 py-3 outline-none focus:border-[#A65324]">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        Description
-                    </label>
-
-                    <input type="text"
-                           name="description"
-                           maxlength="150"
-                           required
-                           placeholder="Ex : Courses alimentaires"
-                           class="w-full border border-[#E4D5C7] rounded-xl px-4 py-3 outline-none focus:border-[#A65324]">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        Date
-                    </label>
-
-                    <input type="date"
-                           name="date"
-                           value="<?= date('Y-m-d') ?>"
-                           required
-                           class="w-full border border-[#E4D5C7] rounded-xl px-4 py-3 outline-none focus:border-[#A65324]">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold mb-2">
-                        Type
-                    </label>
-
-                    <select name="type" required
-                            class="w-full border border-[#E4D5C7] rounded-xl px-4 py-3 bg-white outline-none focus:border-[#A65324]">
-
-                        <option value="">Choisir le type</option>
-                        <option value="income">Revenu</option>
-                        <option value="expense">Dépense</option>
-
-                    </select>
-                </div>
-
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold mb-2">
-                        Catégorie
-                    </label>
-
-                    <select name="category_id" required
-                            class="w-full border border-[#E4D5C7] rounded-xl px-4 py-3 bg-white outline-none focus:border-[#A65324]">
-
-                        <option value="">Choisir une catégorie</option>
-
-                        <?php foreach ($categories as $category): ?>
-                            <option value="<?= $category['id'] ?>">
-                                <?= htmlspecialchars($category['name']) ?>
-                            </option>
-                        <?php endforeach; ?>
-
-                    </select>
-                </div>
-
-                <div class="md:col-span-2">
-                    <button type="submit"
-                            name="add_transaction"
-                            class="bg-[#A65324] hover:bg-[#823F1C] text-white font-semibold px-8 py-3 rounded-xl transition">
-                        + Ajouter la transaction
-                    </button>
-                </div>
-
-            </form>
-
-        </div>
-
-
         <!-- Transactions Table -->
         <div class="bg-white rounded-2xl border border-[#EADFD4] shadow-sm overflow-hidden">
 
@@ -276,7 +181,6 @@ $categories = $req->fetchAll(PDO::FETCH_ASSOC);
             </div>
 
             <div class="overflow-x-auto">
-
                 <table class="w-full text-left">
 
                     <thead class="bg-[#FAF6F1] text-[#8B776A] text-sm">
@@ -286,13 +190,12 @@ $categories = $req->fetchAll(PDO::FETCH_ASSOC);
                             <th class="p-4">Catégorie</th>
                             <th class="p-4">Type</th>
                             <th class="p-4">Montant</th>
+                            <th class="p-4">Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
                         <?php foreach ($transactions as $transaction): ?>
-
                             <tr class="border-t border-[#F0E7DF] hover:bg-[#FFF9F3]">
 
                                 <td class="p-4 text-sm">
@@ -324,21 +227,52 @@ $categories = $req->fetchAll(PDO::FETCH_ASSOC);
                                     <?= number_format($transaction['amount'], 2) ?> DH
                                 </td>
 
-                            </tr>
+                                <!-- Actions -->
+                                <td class="p-4">
+                                    <div class="flex items-center gap-2">
 
+                                        <!-- Modifier -->
+                                        <a href="editTransaction.php?id=<?= (int) $transaction['id'] ?>"
+                                        title="Modifier"
+                                        class="p-2 rounded-lg text-[#A65324] hover:bg-[#F1E2D5] transition">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" 
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                             class="lucide lucide-pencil preview-icon">
+                                             <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+                                             <path d="m15 5 4 4"/></svg>
+                                        </a>
+
+                                        <!-- Supprimer -->
+                                        <form action="deleteTransaction.php" method="POST"
+                                            onsubmit="return confirm('Voulez-vous vraiment supprimer cette transaction ?');">
+                                            <input type="hidden" name="id" value="<?= (int) $transaction['id'] ?>">
+
+                                            <button type="submit" title="Supprimer"
+                                                    class="p-2 rounded-lg text-red-700 hover:bg-red-100 transition">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" 
+                                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                class="lucide lucide-trash preview-icon"><path d="M10 11v6"/><path d="M14 11v6"/>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
                         <?php endforeach; ?>
 
                         <?php if (empty($transactions)): ?>
                             <tr>
-                                <td colspan="5" class="p-8 text-center text-[#8B776A]">
+                                <td colspan="6" class="p-8 text-center text-[#8B776A]">
                                     Aucune transaction enregistrée.
                                 </td>
                             </tr>
                         <?php endif; ?>
-
                     </tbody>
 
                 </table>
+            </div>
 
             </div>
 
