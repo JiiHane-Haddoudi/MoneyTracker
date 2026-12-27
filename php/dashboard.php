@@ -238,7 +238,7 @@ $categories = $req->fetchAll(PDO::FETCH_ASSOC);
                                         </a>
 
                                         <!-- Supprimer -->
-                                        <form action="deleteTransaction.php" method="POST"
+                                        <form action="deleteTransaction.php?id=<?= (int) $transaction['id'] ?>" method="POST"
                                             onsubmit="return confirm('Voulez-vous vraiment supprimer cette transaction ?');">
                                             <input type="hidden" name="id" value="<?= (int) $transaction['id'] ?>">
 
