@@ -40,9 +40,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     if (!$erreurs) {
 
-        $req = $pdo->prepare(
-            'SELECT id FROM users WHERE id = :user'
-        );
+        $req = $pdo->prepare("
+            SELECT transactions.*, categories.name AS category_name
+            FROM transactions
+            INNER JOIN categories
+            ON transactions.categories_id = categories.id
+            WHERE transactions.id = :id
+            AND transactions.user_id = :user_id
+        ");
 
         $req->execute([
             ':user' => $_SESSION['user_id']
@@ -55,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
                 type = :type,
                 categories_id = :categories_id,
                 transaction_date = :transaction_date,
-                WHERE id = :id
+                WHERE id = :id AND user_id = :user_id
             ");
 
             $req1->execute([
@@ -65,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
                 ':categories_id' => $categories_id,
                 ':transaction_date' => $transaction_date,
                 ':id' => $id,
+                'user_id' => $user_id
 
             ]);
             header('Location: dashboard.php');
