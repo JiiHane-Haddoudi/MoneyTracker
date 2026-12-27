@@ -55,7 +55,11 @@ $req4 -> execute([':user' => $_SESSION['user_id']]);
 $total_solde = $req4 -> fetchColumn();
 
 
+$req5 = $pdo->prepare('SELECT name FROM categories') ;
 
+$req->execute();
+
+$categories = $req->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -72,45 +76,44 @@ $total_solde = $req4 -> fetchColumn();
 
 <body class="bg-[#FAF6F1] text-[#3B2418]">
 
-<div class="min-h-screen flex">
 
-    <!-- Sidebar -->
-    <aside class="w-64 bg-[#3B2418] text-white fixed inset-y-0 left-0 p-6">
 
-        <h1 class="text-2xl font-bold mb-12">
+
+
+    <nav class="bg-[#3B2418] text-white px-6 md:px-12 py-5 flex justify-between items-center shadow-md">
+
+        <h1 class="text-2xl font-bold tracking-wide">
             Money<span class="text-[#D97732]">Tracker</span>
         </h1>
 
-        <p class="text-xs uppercase tracking-widest text-[#A18B7B] mb-4">
-            Menu principal
-        </p>
-
-        <nav class="space-y-3">
+        <div class="flex items-center gap-6 text-sm md:text-base">
+            <a href="addTransaction.php"
+               class=" text-white/80 hover:text-[#D97732] transition">
+                Ajouter
+            </a>
 
             <a href="dashboard.php"
-               class="block bg-[#A65324] text-white rounded-xl px-4 py-3 font-semibold">
-                Dashboard
+               class=" text-[#D97732] font-semibold border-b-2 border-[#D97732] pb-1">
+                Statistiques
             </a>
+        </div>
 
-            <a href="categories.php"
-               class="block text-white/80 hover:bg-white/10 rounded-xl px-4 py-3 transition">
-                Paramètres / Catégories
-            </a>
-
-        </nav>
-
-        <div class="absolute bottom-6 left-6 right-6">
+        <div class="">
             <a href="logout.php"
                class="block text-white/80 hover:text-[#D97732] px-4 py-3">
                 Déconnexion
             </a>
         </div>
 
-    </aside>
+    </nav>
+
+
+
+
 
 
     <!-- Main Content -->
-    <main class="ml-64 flex-1 p-8">
+    <main class=" flex-1 p-8">
 
         <!-- Header -->
         <div class="mb-8">
